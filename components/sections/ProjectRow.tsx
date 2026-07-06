@@ -5,14 +5,8 @@ import { useGSAP, gsap, prefersReduced } from "@/lib/gsap";
 import { useReveal } from "@/hooks/useReveal";
 import { useTilt } from "@/hooks/useTilt";
 import { MagneticButton } from "@/components/ui/MagneticButton";
-import { MediaSlot } from "@/components/ui/MediaSlot";
-import type { Accent, Project } from "@/types/content";
-
-const SHADOW: Record<Accent, string> = {
-  ink: "shadow-hard-lg",
-  pink: "shadow-hard-pink",
-  lime: "shadow-hard-lime",
-};
+import { ProjectCollage } from "@/components/ui/ProjectCollage";
+import type { Project } from "@/types/content";
 
 interface ProjectRowProps {
   project: Project;
@@ -25,22 +19,24 @@ export function ProjectRow({ project, isLast }: ProjectRowProps) {
   useTilt(media, 9);
 
   // Hide up-front (no flash), then reveal on scroll-in via IntersectionObserver.
+  // A collage can render more than one `[data-media-fill]` node (one per
+  // stacked image), so both queries below use querySelectorAll.
   useGSAP(
     () => {
       if (prefersReduced()) return;
       const content = row.current?.querySelector("[data-row-content]");
-      const fill = media.current?.querySelector("[data-media-fill]");
+      const fill = media.current?.querySelectorAll("[data-media-fill]");
       if (content) gsap.set(content, { opacity: 0, y: 54 });
-      if (fill) gsap.set(fill, { clipPath: "inset(100% 0% 0% 0%)" });
+      if (fill?.length) gsap.set(fill, { clipPath: "inset(100% 0% 0% 0%)" });
     },
     { scope: row }
   );
 
   useReveal(row, () => {
     const content = row.current?.querySelector("[data-row-content]");
-    const fill = media.current?.querySelector("[data-media-fill]");
+    const fill = media.current?.querySelectorAll("[data-media-fill]");
     if (content) gsap.to(content, { opacity: 1, y: 0, duration: 0.9, ease: "power3.out" });
-    if (fill) gsap.to(fill, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.1, ease: "power3.out" });
+    if (fill?.length) gsap.to(fill, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.1, ease: "power3.out" });
   });
 
   return (
@@ -89,12 +85,12 @@ export function ProjectRow({ project, isLast }: ProjectRowProps) {
         </div>
       </div>
 
-      <MediaSlot
+      <ProjectCollage
         ref={media}
         media={project.media}
-        className={`h-[clamp(220px,34vw,440px)] border-[1.5px] border-ink ${SHADOW[project.accent]}`}
-        style={{ rotate: `${project.rotate}deg` }}
-        labelClassName={project.media.dark ? "bg-pink text-ink" : "bg-ink text-paper"}
+        accent={project.accent}
+        rotate={project.rotate}
+        className="h-[clamp(220px,34vw,440px)]"
       />
     </div>
   );
