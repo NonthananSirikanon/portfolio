@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { Reveal } from "@/components/ui/Reveal";
 import type { Accent, Milestone } from "@/types/content";
 
@@ -36,6 +37,12 @@ export function TimelineItem({ item, isLast }: { item: Milestone; isLast?: boole
       </div>
 
       <p className="mt-2 max-w-[60ch] text-[16px] leading-[1.55] opacity-80">{item.body}</p>
+
+      {item.photo && (
+        <div className="relative mt-4 h-[160px] w-[220px] overflow-hidden border-[1.5px] border-paper/30">
+          <Image src={item.photo.src} alt={item.photo.alt} fill className="object-cover" sizes="220px" />
+        </div>
+      )}
     </Reveal>
   );
 }

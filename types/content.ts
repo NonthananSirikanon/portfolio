@@ -10,6 +10,11 @@ export interface SocialLink {
   href: string;
 }
 
+export interface Photo {
+  src: string; // drop the image in /public/images and point this at it, e.g. "/images/me.jpg"
+  alt: string;
+}
+
 export interface Profile {
   name: string;
   firstName: string;
@@ -22,6 +27,7 @@ export interface Profile {
   intro: string; // plain sentence
   introAccent: string; // trailing italic phrase
   about: { hello: string; body: string; accentBody: string };
+  photo?: Photo; // your portrait — shown in the About section (and Hero, if set)
   email: string;
   phone: string;
   socials: SocialLink[];
@@ -60,4 +66,5 @@ export interface Milestone {
   body: string;
   dot: Accent;
   current?: boolean; // Present → bobbing dot
+  photo?: Photo; // optional snapshot for this point in the timeline
 }

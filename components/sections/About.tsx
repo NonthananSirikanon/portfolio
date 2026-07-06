@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef } from "react";
+import Image from "next/image";
 import { useGSAP, gsap, prefersReduced } from "@/lib/gsap";
 import { useReveal } from "@/hooks/useReveal";
 import { useTilt } from "@/hooks/useTilt";
@@ -47,13 +48,25 @@ export function About() {
             ref={portrait}
             className="relative row-span-2 min-h-[420px] overflow-hidden border-[1.5px] border-ink bg-ink shadow-hard-lime [rotate:-1.5deg]"
           >
-            <div data-media-fill className="absolute inset-0 stripe-ink" />
+            <div data-media-fill className={`absolute inset-0 ${profile.photo ? "" : "stripe-ink"}`}>
+              {profile.photo && (
+                <Image
+                  src={profile.photo.src}
+                  alt={profile.photo.alt}
+                  fill
+                  className="object-cover"
+                  sizes="(max-width: 860px) 92vw, 640px"
+                />
+              )}
+            </div>
             <span className="absolute left-[14px] top-[14px] font-serif text-[22px] italic text-paper">
               {profile.about.hello}
             </span>
-            <span className="absolute bottom-[14px] left-[14px] bg-lime px-2 py-1 font-mono text-[11px] font-semibold text-ink">
-              DROP PHOTO HERE
-            </span>
+            {!profile.photo && (
+              <span className="absolute bottom-[14px] left-[14px] bg-lime px-2 py-1 font-mono text-[11px] font-semibold text-ink">
+                DROP PHOTO HERE
+              </span>
+            )}
           </div>
 
           {/* body card */}

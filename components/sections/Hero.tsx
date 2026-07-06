@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import Image from "next/image";
 import { useGSAP, gsap, prefersReduced, finePointer } from "@/lib/gsap";
 import { SplitText } from "@/components/ui/SplitText";
 import { MagneticButton } from "@/components/ui/MagneticButton";
@@ -133,13 +134,27 @@ export function Hero() {
       <div
         data-float
         data-depth="1.4"
-        className="absolute right-[6%] top-[16%] z-[5] h-[270px] w-[210px] overflow-hidden border-[1.5px] border-ink stripe-paper [rotate:6deg]"
+        className={`absolute right-[6%] top-[16%] z-[5] h-[270px] w-[210px] overflow-hidden border-[1.5px] border-ink [rotate:6deg] ${
+          profile.photo ? "" : "stripe-paper"
+        }`}
         style={{ boxShadow: "8px 12px 30px rgba(15,15,16,0.18)" }}
       >
-        <div className="absolute left-1/2 top-[-14px] h-[26px] w-[110px] -translate-x-1/2 bg-white/50" />
-        <span className="absolute bottom-[10px] left-[10px] bg-ink px-[7px] py-[3px] font-mono text-[10px] tracking-[0.08em] text-paper">
-          PORTRAIT.JPG
-        </span>
+        {profile.photo ? (
+          <Image
+            src={profile.photo.src}
+            alt={profile.photo.alt}
+            fill
+            className="object-cover"
+            sizes="210px"
+          />
+        ) : (
+          <>
+            <div className="absolute left-1/2 top-[-14px] h-[26px] w-[110px] -translate-x-1/2 bg-white/50" />
+            <span className="absolute bottom-[10px] left-[10px] bg-ink px-[7px] py-[3px] font-mono text-[10px] tracking-[0.08em] text-paper">
+              PORTRAIT.JPG
+            </span>
+          </>
+        )}
       </div>
 
       <div
