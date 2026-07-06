@@ -1,11 +1,12 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { useGSAP, gsap, prefersReduced } from "@/lib/gsap";
 import { useReveal } from "@/hooks/useReveal";
 import { useTilt } from "@/hooks/useTilt";
 import { MagneticButton } from "@/components/ui/MagneticButton";
-import { ProjectCollage } from "@/components/ui/ProjectCollage";
+import { ProjectGallery } from "@/components/ui/ProjectGallery";
+import { Lightbox } from "@/components/ui/Lightbox";
 import type { Project } from "@/types/content";
 
 interface ProjectRowProps {
@@ -15,28 +16,25 @@ interface ProjectRowProps {
 
 export function ProjectRow({ project, isLast }: ProjectRowProps) {
   const row = useRef<HTMLDivElement>(null);
-  const media = useRef<HTMLDivElement>(null);
+  const media = useRef<HTMLElement>(null);
   useTilt(media, 9);
+  const [activeIndex, setActiveIndex] = useState<number | null>(null);
 
-  // Hide up-front (no flash), then reveal on scroll-in via IntersectionObserver.
-  // A collage can render more than one `[data-media-fill]` node (one per
-  // stacked image), so both queries below use querySelectorAll.
+  // Only the text content fades in on scroll (one-shot, IntersectionObserver-
+  // based). Image reveal is owned by ProjectGallery's own scroll-scrubbed
+  // ScrollTrigger, not by this row-level reveal.
   useGSAP(
     () => {
       if (prefersReduced()) return;
       const content = row.current?.querySelector("[data-row-content]");
-      const fill = media.current?.querySelectorAll("[data-media-fill]");
       if (content) gsap.set(content, { opacity: 0, y: 54 });
-      if (fill?.length) gsap.set(fill, { clipPath: "inset(100% 0% 0% 0%)" });
     },
     { scope: row }
   );
 
   useReveal(row, () => {
     const content = row.current?.querySelector("[data-row-content]");
-    const fill = media.current?.querySelectorAll("[data-media-fill]");
     if (content) gsap.to(content, { opacity: 1, y: 0, duration: 0.9, ease: "power3.out" });
-    if (fill?.length) gsap.to(fill, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.1, ease: "power3.out" });
   });
 
   return (
@@ -85,13 +83,23 @@ export function ProjectRow({ project, isLast }: ProjectRowProps) {
         </div>
       </div>
 
-      <ProjectCollage
+      <ProjectGallery
         ref={media}
         media={project.media}
         accent={project.accent}
         rotate={project.rotate}
         className="h-[clamp(220px,34vw,440px)]"
+        onImageClick={setActiveIndex}
       />
+
+      {activeIndex !== null && (
+        <Lightbox
+          images={project.media}
+          index={activeIndex}
+          onClose={() => setActiveIndex(null)}
+          onNavigate={setActiveIndex}
+        />
+      )}
     </div>
   );
 }
