@@ -125,18 +125,28 @@ export const ProjectCollage = forwardRef<HTMLDivElement, ProjectCollageProps>(
         onClick={() => !finePointer() && setFanned(!fannedRef.current)}
       >
         {media.map((m, i) => (
-          <MediaSlot
+          // The transform/position target is this plain wrapper, not MediaSlot's
+          // own root div — MediaSlot already hardcodes `relative`, and Tailwind's
+          // generated stylesheet orders `.relative` after `.absolute`, so passing
+          // `absolute` straight into MediaSlot's className loses the cascade and
+          // the card collapses to zero height. Keeping `absolute inset-0` on an
+          // outer div (which never carries `relative`) sidesteps the conflict.
+          <div
             key={i}
             ref={(el) => {
               if (el) cardsRef.current[i] = el;
             }}
-            media={m}
-            className={`absolute inset-0 border-[1.5px] border-ink ${SHADOW[accent]}`}
+            className="absolute inset-0"
             style={{ zIndex: i }}
-            labelClassName={
-              i === media.length - 1 ? (m.dark ? "bg-pink text-ink" : "bg-ink text-paper") : "hidden"
-            }
-          />
+          >
+            <MediaSlot
+              media={m}
+              className={`h-full w-full border-[1.5px] border-ink ${SHADOW[accent]}`}
+              labelClassName={
+                i === media.length - 1 ? (m.dark ? "bg-pink text-ink" : "bg-ink text-paper") : "hidden"
+              }
+            />
+          </div>
         ))}
       </div>
     );
