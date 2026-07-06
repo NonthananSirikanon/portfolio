@@ -49,7 +49,7 @@ export interface Project {
   tech: string[];
   href?: string;
   status?: ProjectStatus;
-  media: ProjectMedia;
+  media: ProjectMedia[]; // 1–4 items, back-to-front order (last item is the top/front card)
   accent: Accent; // drives the hard offset-shadow color
   rotate: number; // base tilt in deg
 }
